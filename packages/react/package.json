@@ -1,6 +1,6 @@
 {
   "name": "@veez/react",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "SDK React & React Native para VeezDelivery con Provider y Hooks listos para usar",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
