@@ -1,6 +1,6 @@
 {
   "name": "@veez/node",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "SDK optimizado para servidores Node.js (Express, Next.js Backend) con manejo seguro de SECRET_KEYS",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
