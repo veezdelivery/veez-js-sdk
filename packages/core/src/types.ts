@@ -10,55 +10,375 @@ export interface Address {
   instructions?: string;
 }
 
+export interface StopItem {
+  id?: string | number;
+  title: string;
+  name?: string;
+  quantity?: number;
+  price?: number;
+  sku?: string;
+  weight_kg?: number;
+  [key: string]: unknown;
+}
+
+export interface RouteStop {
+  sequence?: number;
+  type?: 'pickup' | 'dropoff';
+  warehouse_id?: string;
+  warehouseId?: string;
+  warehouse_name?: string;
+  warehouseName?: string;
+  name?: string;
+  address?: string;
+  lat?: number;
+  lng?: number;
+  instructions?: string;
+  contact_phone?: string;
+  contact_name?: string;
+  phone?: string;
+  items?: StopItem[];
+  status?: string;
+  [key: string]: unknown;
+}
+
+export type QuoteLocationInput =
+  | string
+  | LatLng
+  | {
+      lat?: number;
+      lng?: number;
+      address?: string;
+      warehouse_id?: string;
+      warehouseId?: string;
+      id?: string;
+      [key: string]: unknown;
+    };
+
 export interface QuoteRequest {
-  origin: Address;
-  destination: Address;
+  origin?: QuoteLocationInput;
+  destination: QuoteLocationInput;
+  pickup_stops?: RouteStop[];
+  stops?: RouteStop[];
+  pickup_locations?: RouteStop[];
+  stops_count?: number;
+  is_multi_stop?: boolean;
+  zone?: string | null;
   package_type?: string;
   total_weight_kg?: number;
+  shipping_classes?: string[];
+  line_items?: Array<Record<string, unknown>>;
+  handling_fee?: number;
   prep_time_mins?: number;
+  preparation_time_minutes?: number;
+  warehouse_id?: string;
+  warehouseId?: string;
+  allowed_cartypes?: string[];
+  allowed_vehicle_types?: string[];
+  max_distance_km?: number | null;
+  maxDistanceKm?: number | null;
+}
+
+export interface QuoteRate {
+  id: string;
+  name: string;
+  recommended: boolean;
+  eligible: boolean;
+  ineligible_reason: string | null;
+  max_delivery_distance_km?: number | null;
+  max_weight_kg?: number | null;
+  image?: string;
+  cost: number;
+  cost_formatted: string;
+  currency_symbol: string;
+  currency_code: string;
+  prep_time_minutes: number;
+  travel_time_minutes: number;
+  estimated_minutes: number;
+  estimated_pickup_time: string;
+  estimated_delivery_time: string;
+  distance_km: number;
 }
 
 export interface QuoteResponse {
   success: boolean;
   is_test: boolean;
-  price: number;
-  currency: string;
-  estimated_time_mins: number;
-  vehicle_type: string;
+  origin: Record<string, unknown>;
+  destination: QuoteLocationInput;
+  stops: RouteStop[];
+  stops_count: number;
+  is_multi_stop: boolean;
+  distance_km: number;
+  prep_time_minutes: number;
+  travel_time_minutes: number;
+  estimated_duration_minutes: number;
+  estimated_pickup_time: string;
+  estimated_delivery_time: string;
+  recommended_vehicle_id: string | null;
+  evaluated_weight_kg: number;
+  matched_rule?: Record<string, unknown> | null;
+  rates: QuoteRate[];
 }
 
 export interface CreateOrderRequest {
-  pickup: Address;
-  dropoff: Address;
-  customer_name: string;
-  customer_phone: string;
-  customer_rut?: string;
-  reference_id?: string;
-  items?: Array<{ name: string; quantity: number; price?: number }>;
+  dropoff_address: string;
+  pickup_address?: string;
+  pickup_coords?: LatLng;
+  dropoff_coords?: LatLng;
   idempotency_key?: string;
+  ecommerce_order_id?: string | number;
+  source?: string;
+  customer_name?: string;
+  customer_phone?: string;
+  customer_email?: string;
+  customer_rut?: string;
+  pickup_stops?: RouteStop[];
+  stops?: RouteStop[];
+  pickup_locations?: RouteStop[];
+  stops_count?: number;
+  is_multi_stop?: boolean;
+  selected_rate_id?: string;
+  package_type?: string;
+  handling_fee?: number;
+  prep_time_mins?: number;
+  preparation_time_minutes?: number;
+  allowed_cartypes?: string[];
+  allowed_vehicle_types?: string[];
+  customer_notes?: string;
+  order_notes?: string;
+  order_total?: number;
+  payment_mode?: 'prepaid' | 'cod' | 'wallet';
+  total_weight_kg?: number;
+  shipping_classes?: string[];
+  line_items?: StopItem[];
+  dispatch_mode?: 'immediate' | 'scheduled' | 'batch';
+  scheduled_timestamp?: number | string | null;
+  zone?: string | null;
+  webhook_url?: string;
+  api_secret?: string;
+  warehouse_id?: string;
+  warehouseId?: string;
+  reject_if_closed?: boolean;
 }
 
 export interface OrderResponse {
   success: boolean;
+  is_test?: boolean;
   booking_id: string;
+  reference?: string;
+  status: CanonicalBookingStatus | string;
   tracking_url: string;
-  status: string;
+  car_type?: string;
+  tripdate?: number;
+  is_scheduled?: boolean;
+  is_auto_scheduled?: boolean;
+  scheduled_pickup_at?: string | null;
+  auto_scheduled_reason?: string | null;
+  pin?: string | null;
+  otp?: string | null;
+  unconfigured_pickup_warning?: boolean;
+  message?: string;
   is_duplicate?: boolean;
+}
+
+export interface DeliverOrderRequest {
+  driver_id?: string;
+  coords?: LatLng;
+  photo_url?: string;
+  signature_url?: string;
+  pin?: string;
+  geofence_radius?: number;
+}
+
+export interface ConsolidateBatchesRequest {
+  geohash_zone?: string;
+  target_car_type: string;
+}
+
+export type CanonicalBookingStatus =
+  | 'PAYMENT_PENDING'
+  | 'SCHEDULED'
+  | 'NEW'
+  | 'ACCEPTED'
+  | 'ARRIVED'
+  | 'PICKED_UP'
+  | 'STARTED'
+  | 'REACHED'
+  | 'COMPLETE'
+  | 'RETURNING_TO_SENDER'
+  | 'RETURNED_TO_SENDER'
+  | 'FAILED_DELIVERY'
+  | 'RESCHEDULED'
+  | 'CANCELLED';
+
+export type FailureReasonCode =
+  | 'RECEIVER_ABSENT'
+  | 'BAD_ADDRESS'
+  | 'REJECTED_BY_RECEIVER'
+  | 'ACCESS_DENIED'
+  | 'PACKAGE_DAMAGED'
+  | 'OTHER';
+
+export interface TrackingDriver {
+  name: string;
+  image?: string | null;
+  vehicle?: string | null;
+  vehicle_model?: string | null;
+  vehicle_number?: string | null;
+  plate?: string | null;
+  rating?: number | null;
+  reputation?: number | null;
+  location?: LatLng;
+}
+
+export interface WebhookStatusPayload {
+  order_id: string;
+  raw_order_id?: string | null;
+  ecommerce_order_id?: string | null;
+  booking_id: string;
+  reference?: string;
+  status: string;
+  substatus?: string | null;
+  internal_status?: CanonicalBookingStatus | string;
+  failure_reason_code?: FailureReasonCode | null;
+  driver?: TrackingDriver | null;
+  driver_name?: string | null;
+  driver_image?: string | null;
+  vehicle_model?: string | null;
+  vehicle_number?: string | null;
+  pin?: string | null;
+  otp?: string | null;
+  tracking_url?: string | null;
 }
 
 export interface TrackingDetails {
   success: boolean;
   reference: string;
-  status: string;
-  driver?: {
-    name: string;
-    phone: string;
-    location?: LatLng;
+  is_test?: boolean;
+  booking_id?: string;
+  pin?: string | null;
+  otp?: string | null;
+  tracking_url?: string;
+  status: CanonicalBookingStatus | string;
+  external_status?: string;
+  failure_reason_code?: FailureReasonCode | null;
+  driver?: TrackingDriver | null;
+  pickup?: Record<string, unknown> | null;
+  drop?: Record<string, unknown> | null;
+  created_at?: string | number | null;
+  scheduled_for?: string | number | null;
+}
+
+export type IntegrationPlatform =
+  | 'woocommerce'
+  | 'shopify'
+  | 'tiendanube'
+  | 'odoo'
+  | 'mercadolibre'
+  | 'api'
+  | 'mcp';
+
+export interface MerchantConnection {
+  id: string;
+  merchantUid: string;
+  name: string;
+  host: string;
+  siteUrl: string;
+  platform: string;
+  environment: 'production' | 'staging' | 'local';
+  status: 'active' | 'paused' | 'suspended' | 'revoked';
+  authType: 'merchant_key' | 'connection_key';
+  apiKey?: string;
+  testApiKey?: string;
+  apiSecret?: string;
+  quotesCount?: number;
+  ordersCount?: number;
+  lastPingAt?: string | null;
+}
+
+export interface ActivateConnectionRequest {
+  site_url: string;
+  name?: string;
+  platform?: IntegrationPlatform;
+  plugin_version?: string;
+}
+
+export interface ActivateConnectionResponse {
+  success: boolean;
+  activated: boolean;
+  approval_required: boolean;
+  connection: MerchantConnection;
+}
+
+export interface CreateConnectionRequest {
+  site_url: string;
+  name?: string;
+  platform?: IntegrationPlatform;
+  dedicated_key?: boolean;
+  warehouse_id?: string | null;
+  webhook_url?: string | null;
+}
+
+export interface UpdateConnectionRequest {
+  name?: string;
+  status?: 'active' | 'paused';
+  warehouse_id?: string | null;
+  webhook_url?: string | null;
+  host_pinned?: boolean;
+  allowed_cartypes?: string[] | null;
+  allowedCartypes?: string[] | null;
+  max_distance_km?: number | null;
+  maxDistanceKm?: number | null;
+}
+
+export interface ListConnectionsResponse {
+  success: boolean;
+  total: number;
+  active_count: number;
+  connections: MerchantConnection[];
+}
+
+export interface MerchantProfileResponse {
+  success: boolean;
+  merchant: {
+    uid: string;
+    apiKey?: string;
+    testApiKey?: string;
+    storeName?: string;
+    storeAddress?: string;
+    storePhone?: string;
+    storeEmail?: string;
+    status?: string;
+    integration_status?: string;
+    prep_time_mins?: number;
+    preparation_time_minutes?: number;
+    sender_info?: Record<string, unknown>;
+    dispatch_settings?: Record<string, unknown>;
+    locations?: Array<Record<string, unknown>>;
+    vehicle_rules?: Array<Record<string, unknown>>;
   };
+  connection: Partial<MerchantConnection> | null;
+}
+
+export interface UpdateMerchantSettingsRequest {
+  prep_time_mins?: number;
+  preparation_time_minutes?: number;
+  storeName?: string;
+  storeAddress?: string;
+  storePhone?: string;
+  sender_info?: Record<string, unknown>;
+  dispatch_settings?: Record<string, unknown>;
 }
 
 export interface VeezClientConfig {
   apiKey: string;
   baseUrl?: string;
+  /** Website / hosting origin URL (sent as X-Store-Url for multi-connection tracking). */
+  siteUrl?: string;
+  /** Integration platform identifier (sent as X-Platform, defaults to 'api'). */
+  platform?: string;
   isTestMode?: boolean;
+  /** Opt-in: report SDK network and 5xx API errors to Sentry (never sends apiKey or PII). */
+  enableTelemetry?: boolean;
+  /** Optional custom Sentry DSN override when enableTelemetry is true. */
+  sentryDsn?: string;
 }
