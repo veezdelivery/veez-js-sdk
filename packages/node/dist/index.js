@@ -15,15 +15,40 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.VeezNodeClient = void 0;
+exports.verifyWebhookBearer = verifyWebhookBearer;
 const core_1 = require("@veez/core");
 __exportStar(require("@veez/core"), exports);
 class VeezNodeClient extends core_1.VeezClient {
-    constructor(apiKey) {
-        const key = apiKey || process.env.VEEZ_API_KEY || process.env.VEEZ_SECRET_KEY;
+    constructor(apiKeyOrConfig) {
+        const configObj = typeof apiKeyOrConfig === 'string'
+            ? { apiKey: apiKeyOrConfig }
+            : (apiKeyOrConfig || {});
+        const key = configObj.apiKey || process.env.VEEZ_API_KEY || process.env.VEEZ_SECRET_KEY;
         if (!key) {
             throw new Error("VeezNodeClient: No se proporcionó API Key ni se encontró 'VEEZ_API_KEY' en las variables de entorno de Node.js.");
         }
-        super({ apiKey: key });
+        super({
+            ...configObj,
+            apiKey: key,
+        });
     }
 }
 exports.VeezNodeClient = VeezNodeClient;
+/**
+ * Verifica el header `Authorization: Bearer <secret>` enviado por los webhooks salientes de VeezDelivery.
+ */
+function verifyWebhookBearer(authorizationHeader, expectedSecret) {
+    if (!authorizationHeader || !expectedSecret)
+        return false;
+    const match = authorizationHeader.match(/^Bearer\s+(.+)$/i);
+    if (!match)
+        return false;
+    const token = match[1].trim();
+    if (token.length !== expectedSecret.length)
+        return false;
+    let diff = 0;
+    for (let i = 0; i < token.length; i += 1) {
+        diff |= token.charCodeAt(i) ^ expectedSecret.charCodeAt(i);
+    }
+    return diff === 0;
+}

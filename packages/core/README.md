@@ -8,7 +8,7 @@
 
 <p align="center">
   <b>SDK Core en TypeScript/JavaScript para la API REST v1 de VeezDelivery</b><br>
-  <i>La plataforma de logística express, entregas en el mismo día y última milla en Chile</i>
+  <i>La plataforma multi-país de logística express, entregas en el mismo día y última milla</i>
 </p>
 
 <p align="center">

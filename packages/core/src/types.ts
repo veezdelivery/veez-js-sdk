@@ -74,8 +74,6 @@ export interface QuoteRequest {
   warehouseId?: string;
   allowed_cartypes?: string[];
   allowed_vehicle_types?: string[];
-  max_distance_km?: number | null;
-  maxDistanceKm?: number | null;
 }
 
 export interface QuoteRate {
@@ -102,6 +100,9 @@ export interface QuoteRate {
 export interface QuoteResponse {
   success: boolean;
   is_test: boolean;
+  country_code?: string | null;
+  currency_code?: string;
+  currency_symbol?: string;
   origin: Record<string, unknown>;
   destination: QuoteLocationInput;
   stops: RouteStop[];
@@ -130,6 +131,9 @@ export interface CreateOrderRequest {
   customer_name?: string;
   customer_phone?: string;
   customer_email?: string;
+  /** Identificación tributaria multi-país del destinatario (RUT, DNI, RUC, CUIT, RFC, CPF, NIT, etc.). */
+  customer_tax_id?: string;
+  /** Alias retrocompatible de customer_tax_id. */
   customer_rut?: string;
   pickup_stops?: RouteStop[];
   stops?: RouteStop[];
@@ -163,6 +167,8 @@ export interface CreateOrderRequest {
 export interface OrderResponse {
   success: boolean;
   is_test?: boolean;
+  country_code?: string | null;
+  currency_code?: string;
   booking_id: string;
   reference?: string;
   status: CanonicalBookingStatus | string;
@@ -341,6 +347,9 @@ export interface MerchantProfileResponse {
   success: boolean;
   merchant: {
     uid: string;
+    countryCode?: string | null;
+    currencyCode?: string | null;
+    timezone?: string | null;
     apiKey?: string;
     testApiKey?: string;
     storeName?: string;

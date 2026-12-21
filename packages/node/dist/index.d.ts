@@ -1,5 +1,11 @@
-import { VeezClient } from '@veez/core';
+import { VeezClient, VeezClientConfig } from '@veez/core';
 export * from '@veez/core';
 export declare class VeezNodeClient extends VeezClient {
-    constructor(apiKey?: string);
+    constructor(apiKeyOrConfig?: string | (Omit<VeezClientConfig, 'apiKey'> & {
+        apiKey?: string;
+    }));
 }
+/**
+ * Verifica el header `Authorization: Bearer <secret>` enviado por los webhooks salientes de VeezDelivery.
+ */
+export declare function verifyWebhookBearer(authorizationHeader: string | undefined, expectedSecret: string): boolean;
