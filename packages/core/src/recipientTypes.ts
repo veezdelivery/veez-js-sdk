@@ -182,7 +182,11 @@ export interface RecipientImportJobResponse {
 }
 
 export type DeclarativeFormatType = 'digits' | 'alphanumeric' | 'alphanumeric_hyphen';
-
+export type ChecksumAlgorithm =
+  | 'none' | 'mod11_dv_k' | 'mod11_weights_5432765432' | 'mod11_weights_41_3'
+  | 'mod11_double_11' | 'mod11_double_14' | 'mod10_weights_2987634'
+  | 'mod11_weights_43298765432' | 'mod23_alpha' | 'mod10_entity_alnum' | 'alnum_date_yymmdd';
+export type MerchantPaymentPreference = 'wallet' | 'mercadopago' | 'card';
 export interface CountryIdentityScopeRule {
   docType: string;
   label: string;
@@ -190,9 +194,14 @@ export interface CountryIdentityScopeRule {
   formatType: DeclarativeFormatType;
   minLength: number;
   maxLength: number;
+  checksumAlgorithm?: ChecksumAlgorithm;
   hasNativeChecksum?: boolean;
+  allowedPrefixes?: string[];
+  disallowedPrefixes?: string[];
+  rem1Digit?: 0 | 1 | 9;
+  allowShortDigitsUpTo?: number;
+  hyphenGroups?: number[];
 }
-
 export interface CountryRules {
   countryCode: string;
   countryName?: string;
@@ -207,7 +216,6 @@ export interface CountryRules {
   personal: CountryIdentityScopeRule;
   company: CountryIdentityScopeRule;
 }
-
 export interface OrganizationSummary {
   orgId: string;
   companyId: string;
@@ -220,20 +228,20 @@ export interface OrganizationSummary {
   currencyCode: string | null;
   timezone?: string | null;
   walletBalance?: number;
+  payment_preference?: MerchantPaymentPreference;
+  payment_method?: MerchantPaymentPreference;
   auto_save_recipients?: boolean;
   mcp_scope?: string;
   status?: string;
   isCurrent?: boolean;
   country_rules?: CountryRules;
 }
-
 export interface ListOrganizationsResponse {
   success: boolean;
   currentOrgId: string;
   activeOrgId: string | null;
   organizations: OrganizationSummary[];
 }
-
 export interface MerchantWarehouse {
   id: string;
   name: string;
@@ -275,6 +283,7 @@ export interface CountryCarType {
   status: string;
   country_code?: string | null;
   currency_code?: string | null;
+  shipping_classes?: string[];
   max_weight_kg?: number | null;
   max_delivery_distance_km?: number | null;
 }

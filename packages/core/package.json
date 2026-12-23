@@ -1,6 +1,6 @@
 {
   "name": "@veez/core",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "SDK Core en TypeScript para VeezDelivery (API v1 multi-país, organizaciones, destinatarios, envíos y rastreo)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

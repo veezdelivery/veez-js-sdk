@@ -54,7 +54,7 @@ class VeezSentryReporter {
         this.enabled = Boolean(options.enabled);
         this.dsn = options.dsn || exports.DEFAULT_JS_SDK_SENTRY_DSN;
         this.environment = options.environment || "production";
-        this.release = options.release || "@veez/core@1.1.0";
+        this.release = options.release || "@veez/core@1.1.1";
     }
     sendEnvelope(items, eventId, traceId) {
         if (!this.enabled || typeof fetch !== "function")
@@ -65,7 +65,7 @@ class VeezSentryReporter {
         const envHeader = {
             dsn: this.dsn,
             sent_at: new Date().toISOString(),
-            sdk: { name: "veezdelivery.sdk.js", version: "1.1.0" },
+            sdk: { name: "veezdelivery.sdk.js", version: "1.1.1" },
         };
         if (eventId)
             envHeader.event_id = eventId;
@@ -86,7 +86,7 @@ class VeezSentryReporter {
             method: "POST",
             headers: {
                 "Content-Type": "application/x-sentry-envelope",
-                "X-Sentry-Auth": `Sentry sentry_version=7, sentry_key=${parsed.publicKey}, sentry_client=veezdelivery-sdk-js/1.1.0`,
+                "X-Sentry-Auth": `Sentry sentry_version=7, sentry_key=${parsed.publicKey}, sentry_client=veezdelivery-sdk-js/1.1.1`,
             },
             body: lines.join("\n"),
         }).catch(() => {
@@ -121,7 +121,7 @@ class VeezSentryReporter {
             platform: "javascript",
             environment: this.environment,
             release: this.release,
-            sdk: { name: "veezdelivery.sdk.js", version: "1.1.0" },
+            sdk: { name: "veezdelivery.sdk.js", version: "1.1.1" },
             contexts: {
                 trace: {
                     trace_id: tx.traceId,
@@ -218,7 +218,7 @@ class VeezSentryReporter {
             level: "error",
             environment: this.environment,
             release: this.release,
-            sdk: { name: "veezdelivery.sdk.js", version: "1.1.0" },
+            sdk: { name: "veezdelivery.sdk.js", version: "1.1.1" },
             exception: {
                 values: [{ type: err.name || "Error", value: err.message }],
             },

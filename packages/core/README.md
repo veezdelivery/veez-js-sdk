@@ -26,20 +26,22 @@ const { organizations } = await client.listOrganizations();
 const { warehouses } = await client.listWarehouses();
 const { cartypes } = await client.listCarTypes();
 
-// 2. Cotizar envío (resuelve país, cobertura y moneda automáticamente desde tu organización)
+// 2. Cotizar envío (resuelve país, cobertura, clases de envío y moneda automáticamente desde tu organización)
 const quote = await client.getShippingQuote({
   warehouse_id: warehouses[0]?.id,
   destination: 'Av. Providencia 1234, Providencia',
-  total_weight_kg: 1.5
+  total_weight_kg: 1.5,
+  shipping_classes: ['fragil']
 });
 
-// 3. Crear envío con documento fiscal obligatorio del destinatario (RUT, DNI, CUIT, RUC, RFC, CPF, NIT, EIN, NIF)
+// 3. Crear envío con documento obligatorio del destinatario según country_rules (`checksumAlgorithm`)
 const order = await client.createOrder({
   warehouse_id: warehouses[0]?.id,
   dropoff_address: 'Av. Providencia 1234, Providencia',
   customer_name: 'Camila Soto',
   customer_phone: '+56912345678',
   customer_tax_id: '12.345.678-5',
+  payment_mode: 'wallet',
   save_recipient: true,
   total_pieces: 2,
   idempotency_key: 'order-10045'

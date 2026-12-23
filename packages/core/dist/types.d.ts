@@ -1,4 +1,4 @@
-import { OrganizationSummary, CountryRules } from './recipientTypes';
+import { OrganizationSummary, CountryRules, MerchantPaymentPreference } from './recipientTypes';
 export interface LatLng {
     lat: number;
     lng: number;
@@ -169,7 +169,8 @@ export interface CreateOrderRequest {
     customer_notes?: string;
     order_notes?: string;
     order_total?: number;
-    payment_mode?: 'prepaid' | 'cod' | 'wallet' | 'cash_on_delivery';
+    payment_mode?: 'prepaid' | 'cod' | 'wallet' | 'mercadopago' | 'card' | 'cash_on_delivery';
+    payment_preference?: MerchantPaymentPreference;
     total_weight_kg?: number;
     shipping_classes?: string[];
     line_items?: StopItem[];
@@ -372,6 +373,14 @@ export interface MerchantProfileResponse {
     };
     connection: Partial<MerchantConnection> | null;
 }
+export interface MerchantVehicleWeightBracket {
+    max_weight_kg: number;
+    cartype_id: string;
+}
+export interface MerchantVehicleRulesInput {
+    shipping_class_mapping?: Record<string, string>;
+    weight_brackets?: MerchantVehicleWeightBracket[];
+}
 export interface UpdateMerchantSettingsRequest {
     prep_time_mins?: number;
     preparation_time_minutes?: number;
@@ -381,6 +390,9 @@ export interface UpdateMerchantSettingsRequest {
     store_address?: string;
     storePhone?: string;
     webhook_url?: string | null;
+    payment_preference?: MerchantPaymentPreference;
+    payment_method?: MerchantPaymentPreference;
+    vehicle_rules?: MerchantVehicleRulesInput | Array<Record<string, unknown>>;
     auto_save_recipients?: boolean;
     autoSaveRecipients?: boolean;
     mcp_scope?: 'ambos' | 'lectura' | 'escritura' | 'mcp:read' | 'mcp:write' | 'mcp:all';

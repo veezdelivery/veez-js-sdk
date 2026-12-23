@@ -6,6 +6,9 @@ import {
   BOOKING_STATUSES,
   TERMINAL_BOOKING_STATUSES,
   IN_TRANSIT_BOOKING_STATUSES,
+  CHECKSUM_ALGORITHMS,
+  validateDeclarativeTaxId,
+  validateCountryTaxId,
   normalizeBookingStatus,
   isTerminalBookingStatus,
   isInTransitBookingStatus
@@ -50,7 +53,7 @@ test('VeezClient envía cabeceras multi-región/test y opera endpoints de organi
       baseUrl: 'https://api.veez.cl/api/v1/',
       siteUrl: 'https://tienda.ejemplo.mx',
       platform: 'api',
-      pluginVersion: '1.1.0',
+      pluginVersion: '1.1.1',
       isTestMode: true
     });
 
@@ -77,7 +80,7 @@ test('VeezClient envía cabeceras multi-región/test y opera endpoints de organi
     assert.equal(calls[0].headers['X-API-Secret'], 'vz_sec_abc');
     assert.equal(calls[0].headers['X-Test-Mode'], 'true');
     assert.equal(calls[0].headers['X-Store-Url'], 'https://tienda.ejemplo.mx');
-    assert.equal(calls[0].headers['X-Plugin-Version'], '1.1.0');
+    assert.equal(calls[0].headers['X-Plugin-Version'], '1.1.1');
     assert.equal(calls[1].url, 'https://api.veez.cl/api/v1/merchants/organizations');
     assert.equal(calls[2].url, 'https://api.veez.cl/api/v1/merchants/warehouses');
     assert.equal(calls[3].url, 'https://api.veez.cl/api/v1/merchants/cartypes');
@@ -91,6 +94,16 @@ test('VeezClient envía cabeceras multi-región/test y opera endpoints de organi
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('validateDeclarativeTaxId valida los 11 algoritmos matemáticos puros sin países fijos', () => {
+  assert.equal(CHECKSUM_ALGORITHMS.length, 11);
+  assert.equal(validateDeclarativeTaxId('11.111.111-1', { checksumAlgorithm: 'mod11_dv_k', formatType: 'alphanumeric_hyphen', minLength: 8, maxLength: 9 }), true);
+  assert.equal(validateDeclarativeTaxId('11.111.111-2', { checksumAlgorithm: 'mod11_dv_k', formatType: 'alphanumeric_hyphen', minLength: 8, maxLength: 9 }), false);
+  assert.equal(validateDeclarativeTaxId('20100070970', { checksumAlgorithm: 'mod11_weights_5432765432', formatType: 'digits', minLength: 11, maxLength: 11, rem1Digit: 0, allowedPrefixes: ['10', '20'] }), true);
+  assert.equal(validateCountryTaxId('123-45-6789', {
+    personal: { docType: 'SSN', label: 'SSN', formatType: 'alphanumeric_hyphen', minLength: 9, maxLength: 9, checksumAlgorithm: 'none', hyphenGroups: [3, 2, 4] }
+  }), true);
 });
 
 test('VeezClient lanza VeezApiError estructurado con status, code, details y requestId', async () => {
