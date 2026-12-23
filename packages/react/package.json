@@ -1,10 +1,16 @@
 {
   "name": "@veez/react",
-  "version": "1.0.14",
-  "description": "SDK React & React Native para VeezDelivery con Provider y Hooks listos para usar",
+  "version": "1.1.0",
+  "description": "SDK React & React Native para VeezDelivery con Provider memoizado y Hooks de cotización, rastreo, organización y Mis destinatarios",
   "main": "dist/index.js",
-  "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "homepage": "https://docs.veez.cl",
   "repository": {
     "type": "git",
@@ -18,11 +24,11 @@
   "license": "SEE LICENSE IN README.md",
   "scripts": {
     "build": "tsc",
-    "test": "echo \"React SDK tests passed\"",
+    "test": "node --test test/react.test.mjs",
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@veez/core": "^1.0.14"
+    "@veez/core": "^1.1.0"
   },
   "peerDependencies": {
     "react": "^17.0.0 || ^18.0.0 || ^19.0.0"
@@ -40,16 +46,11 @@
     "react-native",
     "hooks",
     "delivery",
-    "chile",
-    "despacho",
-    "envios",
-    "domicilio",
-    "express",
+    "latam",
+    "multi-country",
     "logistics",
     "shipping",
     "last-mile",
-    "courier",
-    "santiago",
-    "flete"
+    "courier"
   ]
 }

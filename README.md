@@ -7,8 +7,8 @@
 <h1 align="center">VeezDelivery JavaScript / TypeScript SDK Monorepo 🚚</h1>
 
 <p align="center">
-  <b>SDK Oficial para Node.js, React, React Native y JavaScript Universal</b><br>
-  <i>La plataforma de logística express, entregas en el mismo día y última milla en Chile 🇨🇱</i>
+  <b>SDK Oficial para Node.js, React, React Native y JavaScript Universal (v1.1.0 — API REST v1.4)</b><br>
+  <i>La plataforma de logística express multi-país, organizaciones, Mis destinatarios y última milla en Latinoamérica</i>
 </p>
 
 <p align="center">
@@ -22,9 +22,9 @@
 
 | Paquete | NPM | Descripción |
 | :--- | :--- | :--- |
-| **[`@veez/core`](./packages/core)** | [![npm](https://img.shields.io/npm/v/@veez/core)](https://www.npmjs.com/package/@veez/core) | Cliente HTTP universal, tipos TypeScript e interfaz base para API REST. |
-| **[`@veez/node`](./packages/node)** | [![npm](https://img.shields.io/npm/v/@veez/node)](https://www.npmjs.com/package/@veez/node) | SDK optimizado para Node.js (Express, Next.js Backend) con auto-detección de API Keys. |
-| **[`@veez/react`](./packages/react)** | [![npm](https://img.shields.io/npm/v/@veez/react)](https://www.npmjs.com/package/@veez/react) | Componentes React/React Native, `<VeezProvider>` y Hooks con seguimiento GPS en vivo. |
+| **[`@veez/core`](./packages/core)** | [![npm](https://img.shields.io/npm/v/@veez/core)](https://www.npmjs.com/package/@veez/core) | Cliente HTTP universal, tipos TypeScript, `country_rules` multi-país, organizaciones y Mis destinatarios para API REST v1.4. |
+| **[`@veez/node`](./packages/node)** | [![npm](https://img.shields.io/npm/v/@veez/node)](https://www.npmjs.com/package/@veez/node) | SDK optimizado para Node.js (Express, Next.js Backend) con auto-detección de API Keys y verificación HMAC de webhooks. |
+| **[`@veez/react`](./packages/react)** | [![npm](https://img.shields.io/npm/v/@veez/react)](https://www.npmjs.com/package/@veez/react) | `<VeezProvider>` y Hooks React/React Native (`useShippingQuote`, `useDeliveryTracking`, `useMerchantOrganization`, `useRecipients`). |
 
 ---
 

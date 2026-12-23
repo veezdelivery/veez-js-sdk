@@ -37,8 +37,18 @@ exports.useVeezClient = exports.VeezProvider = void 0;
 const react_1 = __importStar(require("react"));
 const core_1 = require("@veez/core");
 const VeezContext = (0, react_1.createContext)(null);
-const VeezProvider = ({ apiKey, baseUrl, children }) => {
-    const client = new core_1.VeezClient({ apiKey, baseUrl });
+const VeezProvider = ({ apiKey, apiSecret, baseUrl, siteUrl, platform, pluginVersion, isTestMode, enableTelemetry, sentryDsn, children, }) => {
+    const client = (0, react_1.useMemo)(() => new core_1.VeezClient({
+        apiKey,
+        apiSecret,
+        baseUrl,
+        siteUrl,
+        platform,
+        pluginVersion,
+        isTestMode,
+        enableTelemetry,
+        sentryDsn,
+    }), [apiKey, apiSecret, baseUrl, siteUrl, platform, pluginVersion, isTestMode, enableTelemetry, sentryDsn]);
     return (react_1.default.createElement(VeezContext.Provider, { value: client }, children));
 };
 exports.VeezProvider = VeezProvider;

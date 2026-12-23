@@ -1,10 +1,16 @@
 {
   "name": "@veez/node",
-  "version": "1.0.14",
-  "description": "SDK optimizado para servidores Node.js (Express, Next.js Backend) con manejo seguro de SECRET_KEYS",
+  "version": "1.1.0",
+  "description": "SDK optimizado para servidores Node.js (Express, Next.js Backend) con soporte multi-país, organizaciones, destinatarios y verificación de webhooks",
   "main": "dist/index.js",
-  "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "homepage": "https://docs.veez.cl",
   "repository": {
     "type": "git",
@@ -22,9 +28,10 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@veez/core": "^1.0.14"
+    "@veez/core": "^1.1.0"
   },
   "devDependencies": {
+    "@types/node": "^20.0.0",
     "typescript": "^5.0.0"
   },
   "keywords": [
@@ -36,16 +43,11 @@
     "express",
     "nextjs",
     "delivery",
-    "chile",
-    "despacho",
-    "envios",
-    "domicilio",
-    "express",
+    "latam",
+    "multi-country",
     "logistics",
     "shipping",
     "last-mile",
-    "courier",
-    "santiago",
-    "flete"
+    "courier"
   ]
 }

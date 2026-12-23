@@ -1,82 +1,68 @@
-<p align="center">
-  <a href="https://veez.cl">
-    <img src="https://firebasestorage.googleapis.com/v0/b/veezdelivery.firebasestorage.app/o/veez-icon-for-light-background-client.png?alt=media&token=bc6717fc-122c-49f0-a4b4-bbf17d99ced3" alt="VeezDelivery Logo" width="180" />
-  </a>
-</p>
+# `@veez/core`
 
-<h1 align="center">@veez/core</h1>
-
-<p align="center">
-  <b>SDK Core en TypeScript/JavaScript para la API REST v1 de VeezDelivery</b><br>
-  <i>La plataforma multi-país de logística express, entregas en el mismo día y última milla</i>
-</p>
-
-<p align="center">
-  <a href="https://veez.cl">Sitio Web Oficial (veez.cl)</a> •
-  <a href="https://docs.veez.cl">Documentación de API (docs.veez.cl)</a>
-</p>
-
----
+SDK oficial en TypeScript de **VeezDelivery** compatible con **API REST v1.4**, operación **multi-país / multi-región**, **Organizaciones** (`merchants/{orgId}`) y **Mis destinatarios** (`recipients`).
 
 ## Instalación
 
 ```bash
 npm install @veez/core
-# o con yarn / pnpm / bun
-yarn add @veez/core
 ```
 
----
+## Uso rápido
 
-## Uso Rápido
+```ts
+import { VeezClient, VeezApiError, BOOKING_STATUSES, isTerminalBookingStatus } from '@veez/core';
 
-```typescript
-import { VeezClient, normalizeBookingStatus } from '@veez/core';
-
-const veez = new VeezClient({
-  apiKey: 'TU_API_KEY_AQUI',
-  siteUrl: 'https://tutienda.cl', // opcional para tracking multi-conexión
+const client = new VeezClient({
+  apiKey: 'vz_live_tu_api_key',
+  apiSecret: 'vz_sec_tu_api_secret', // opcional, enviado en X-API-Secret
+  siteUrl: 'https://mitienda.com',
+  isTestMode: false
 });
 
-// 1. Cotizar un envío express
-const quote = await veez.getShippingQuote({
-  origin: {
-    address: 'Av. Providencia 1234, Santiago, Chile',
-    lat: -33.4262,
-    lng: -70.6121,
-  },
-  destination: {
-    address: 'Av. Apoquindo 4500, Las Condes, Chile',
-    lat: -33.4115,
-    lng: -70.5781,
-  },
-  total_weight_kg: 2.5,
+// 1. Perfil de organización, país, moneda, bodegas y flota habilitada para el país
+const profile = await client.getMerchantProfile();
+const { organizations } = await client.listOrganizations();
+const { warehouses } = await client.listWarehouses();
+const { cartypes } = await client.listCarTypes();
+
+// 2. Cotizar envío (resuelve país, cobertura y moneda automáticamente desde tu organización)
+const quote = await client.getShippingQuote({
+  warehouse_id: warehouses[0]?.id,
+  destination: 'Av. Providencia 1234, Providencia',
+  total_weight_kg: 1.5
 });
 
-const bestRate = quote.rates.find((r) => r.recommended) || quote.rates[0];
-console.log(`Tarifa: ${bestRate?.cost_formatted} - Tiempo estimado: ${bestRate?.estimated_minutes} mins`);
-
-// 2. Crear un pedido de delivery
-const order = await veez.createOrder({
-  pickup_address: 'Av. Providencia 1234, Santiago, Chile',
-  pickup_coords: { lat: -33.4262, lng: -70.6121 },
-  dropoff_address: 'Av. Apoquindo 4500, Las Condes, Chile',
-  dropoff_coords: { lat: -33.4115, lng: -70.5781 },
-  customer_name: 'Juan Pérez',
+// 3. Crear envío con documento fiscal obligatorio del destinatario (RUT, DNI, CUIT, RUC, RFC, CPF, NIT, EIN, NIF)
+const order = await client.createOrder({
+  warehouse_id: warehouses[0]?.id,
+  dropoff_address: 'Av. Providencia 1234, Providencia',
+  customer_name: 'Camila Soto',
   customer_phone: '+56912345678',
-  ecommerce_order_id: 'ORD-1001',
-  idempotency_key: 'ord-1001-v1',
+  customer_tax_id: '12.345.678-5',
+  save_recipient: true,
+  total_pieces: 2,
+  idempotency_key: 'order-10045'
 });
 
-console.log('Pedido creado:', order.booking_id, order.tracking_url);
-
-// 3. Consultar seguimiento y normalizar estado
-const tracking = await veez.getTrackingDetails(order.reference || order.booking_id);
-console.log('Estado canónico:', normalizeBookingStatus(tracking.status));
+// 4. Administrar Mis destinatarios (paginación, direcciones, importación y borrado masivo)
+const page1 = await client.listRecipients({ q: 'Camila', page: 1, pageSize: 25 });
+await client.upsertRecipient({
+  tax_id: '12.345.678-5',
+  full_name: 'Camila Soto',
+  phone: '+56912345678',
+  addresses: [{ label: 'Oficina', address: 'Av. Apoquindo 4500, Las Condes', isDefault: true }]
+});
 ```
 
----
+## Manejo estructurado de errores (`VeezApiError`)
 
-## Estados Canónicos (`CanonicalBookingStatus`)
-
-`PAYMENT_PENDING`, `SCHEDULED`, `NEW`, `ACCEPTED`, `ARRIVED`, `PICKED_UP`, `STARTED`, `REACHED`, `COMPLETE`, `RETURNING_TO_SENDER`, `RETURNED_TO_SENDER`, `FAILED_DELIVERY`, `RESCHEDULED`, `CANCELLED`.
+```ts
+try {
+  await client.createOrder({ dropoff_address: 'Calle 123' });
+} catch (err) {
+  if (err instanceof VeezApiError) {
+    console.error(err.status, err.code, err.requestId, err.details);
+  }
+}
+```

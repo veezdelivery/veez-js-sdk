@@ -1,16 +1,39 @@
-import React, { createContext, useContext, ReactNode } from 'react';
-import { VeezClient } from '@veez/core';
+import React, { createContext, useContext, useMemo, ReactNode } from 'react';
+import { VeezClient, VeezClientConfig } from '@veez/core';
 
-interface VeezProviderProps {
-  apiKey: string;
-  baseUrl?: string;
+export interface VeezProviderProps extends VeezClientConfig {
   children: ReactNode;
 }
 
 const VeezContext = createContext<VeezClient | null>(null);
 
-export const VeezProvider: React.FC<VeezProviderProps> = ({ apiKey, baseUrl, children }) => {
-  const client = new VeezClient({ apiKey, baseUrl });
+export const VeezProvider: React.FC<VeezProviderProps> = ({
+  apiKey,
+  apiSecret,
+  baseUrl,
+  siteUrl,
+  platform,
+  pluginVersion,
+  isTestMode,
+  enableTelemetry,
+  sentryDsn,
+  children,
+}) => {
+  const client = useMemo(
+    () =>
+      new VeezClient({
+        apiKey,
+        apiSecret,
+        baseUrl,
+        siteUrl,
+        platform,
+        pluginVersion,
+        isTestMode,
+        enableTelemetry,
+        sentryDsn,
+      }),
+    [apiKey, apiSecret, baseUrl, siteUrl, platform, pluginVersion, isTestMode, enableTelemetry, sentryDsn]
+  );
 
   return (
     <VeezContext.Provider value={client}>

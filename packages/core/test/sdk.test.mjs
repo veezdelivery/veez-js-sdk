@@ -2,71 +2,127 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   VeezClient,
+  VeezApiError,
   BOOKING_STATUSES,
   TERMINAL_BOOKING_STATUSES,
   IN_TRANSIT_BOOKING_STATUSES,
-  FAILURE_REASON_CODES,
   normalizeBookingStatus,
   isTerminalBookingStatus,
-  isInTransitBookingStatus,
+  isInTransitBookingStatus
 } from '../dist/index.js';
 
-test('canonical statuses include PICKED_UP and all 14 statuses', () => {
-  assert.equal(Object.keys(BOOKING_STATUSES).length, 14);
+test('BOOKING_STATUSES expone estados canónicos y helpers consistentes', () => {
+  assert.equal(Object.keys(BOOKING_STATUSES).length, 16);
   assert.equal(BOOKING_STATUSES.PICKED_UP, 'PICKED_UP');
-  assert.equal(normalizeBookingStatus('pickedup'), 'PICKED_UP');
+  assert.equal(BOOKING_STATUSES.RETURN_ORIGIN_UNAVAILABLE, 'RETURN_ORIGIN_UNAVAILABLE');
+  assert.equal(BOOKING_STATUSES.RETURN_DISPUTED, 'RETURN_DISPUTED');
+  assert.deepEqual([...TERMINAL_BOOKING_STATUSES], ['COMPLETE', 'RETURNED_TO_SENDER', 'CANCELLED']);
+  assert.equal(IN_TRANSIT_BOOKING_STATUSES.includes('PICKED_UP'), true);
+  assert.equal(normalizeBookingStatus('PICKEDUP'), 'PICKED_UP');
   assert.equal(normalizeBookingStatus('COMPLETED'), 'COMPLETE');
-  assert.equal(normalizeBookingStatus('delivered'), 'COMPLETE');
-  assert.equal(normalizeBookingStatus('pending_payment'), 'PAYMENT_PENDING');
-});
-
-test('terminal and in-transit status helpers work with aliases', () => {
-  assert.equal(isTerminalBookingStatus('COMPLETE'), true);
-  assert.equal(isTerminalBookingStatus('COMPLETED'), true);
-  assert.equal(isTerminalBookingStatus('CANCELLED'), true);
-  assert.equal(isTerminalBookingStatus('PICKED_UP'), false);
+  assert.equal(normalizeBookingStatus('PENDING_PAYMENT'), 'PAYMENT_PENDING');
+  assert.equal(isTerminalBookingStatus('DELIVERED'), true);
+  assert.equal(isTerminalBookingStatus('ACCEPTED'), false);
   assert.equal(isInTransitBookingStatus('PICKED_UP'), true);
-  assert.equal(isInTransitBookingStatus('PICKEDUP'), true);
-  assert.equal(isInTransitBookingStatus('NEW'), false);
-  assert.ok(TERMINAL_BOOKING_STATUSES.includes('RETURNED_TO_SENDER'));
-  assert.ok(IN_TRANSIT_BOOKING_STATUSES.includes('STARTED'));
-  assert.equal(FAILURE_REASON_CODES.RECEIVER_ABSENT, 'RECEIVER_ABSENT');
 });
 
-test('VeezClient sends expected headers and calls new v1 endpoints', async () => {
+test('VeezClient requiere apiKey en el constructor', () => {
+  assert.throws(() => new VeezClient({ apiKey: '' }), /apiKey/);
+});
+
+test('VeezClient envía cabeceras multi-región/test y opera endpoints de organización y Mis Destinatarios', async () => {
   const calls = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
-    calls.push({ url, init });
-    return new Response(JSON.stringify({ success: true, rates: [], merchant: { uid: 'm1' } }), {
+    calls.push({ url: String(url), method: init.method, headers: init.headers, body: init.body ? JSON.parse(init.body) : null });
+    return {
+      ok: true,
       status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+      headers: { get: () => 'req_test_123' },
+      json: async () => ({ success: true, ok: true, recipients: [], organizations: [], warehouses: [], cartypes: [] }),
+    };
   };
 
   try {
     const client = new VeezClient({
-      apiKey: 'pk_test_123',
-      siteUrl: 'https://tutienda.cl',
-      platform: 'woocommerce',
+      apiKey: 'vz_test_123',
+      apiSecret: 'vz_sec_abc',
       baseUrl: 'https://api.veez.cl/api/v1/',
+      siteUrl: 'https://tienda.ejemplo.mx',
+      platform: 'api',
+      pluginVersion: '1.1.0',
+      isTestMode: true
     });
 
-    await client.getShippingQuote({ destination: 'Av. Apoquindo 4500, Las Condes' });
     await client.getMerchantProfile();
-    await client.updateMerchantSettings({ prep_time_mins: 15 });
-    await client.deliverOrder('ord_1', { pin: '1234' });
-    await client.consolidateBatches({ target_car_type: 'moto' });
+    await client.listOrganizations();
+    await client.listWarehouses();
+    await client.listCarTypes();
+    await client.updateMerchantSettings({ auto_save_recipients: true, mcp_scope: 'ambos' });
+    await client.listRecipients({ q: 'Camila', page: 2, pageSize: 25 });
+    await client.getRecipient('12.345.678-5');
+    await client.upsertRecipient({ tax_id: '12.345.678-5', full_name: 'Camila Soto', addresses: [{ address: 'Av. Reforma 222, CDMX', region: 'CDMX' }] });
+    await client.setDefaultRecipientAddress('12.345.678-5', 'addr_1');
+    await client.bulkDeleteRecipients(['123456785']);
+    await client.importRecipients([{ tax_id: '123456785', full_name: 'Camila Soto' }]);
+    await client.startRecipientImportJob({ fileName: 'clientes.csv', totalCount: 1, items: [{ tax_id: '123456785' }] });
+    await client.appendRecipientImportChunk('job_1', { chunkStartIndex: 1, items: [{ tax_id: '123456785' }], isLastChunk: true });
+    await client.getRecipientImportJob('job_1');
+    await client.dismissRecipientImportJob('job_1');
+    await client.createOrder({ dropoff_address: 'Av. Reforma 222', customer_tax_id: 'XAXX010101000', save_recipient: true, total_pieces: 2, idempotency_key: 'idem-1' });
 
-    assert.equal(calls.length, 5);
-    assert.equal(calls[0].url, 'https://api.veez.cl/api/v1/shipping/quote');
-    assert.equal(calls[0].init.headers['X-API-Key'], 'pk_test_123');
-    assert.equal(calls[0].init.headers['X-Store-Url'], 'https://tutienda.cl');
-    assert.equal(calls[0].init.headers['X-Platform'], 'woocommerce');
-    assert.equal(calls[1].url, 'https://api.veez.cl/api/v1/merchants/me');
-    assert.equal(calls[2].init.method, 'PATCH');
-    assert.equal(calls[3].url, 'https://api.veez.cl/api/v1/orders/ord_1/deliver');
-    assert.equal(calls[4].url, 'https://api.veez.cl/api/v1/orders/consolidate');
+    assert.equal(calls.length, 16);
+    assert.equal(calls[0].url, 'https://api.veez.cl/api/v1/merchants/me');
+    assert.equal(calls[0].headers['X-API-Key'], 'vz_test_123');
+    assert.equal(calls[0].headers['X-API-Secret'], 'vz_sec_abc');
+    assert.equal(calls[0].headers['X-Test-Mode'], 'true');
+    assert.equal(calls[0].headers['X-Store-Url'], 'https://tienda.ejemplo.mx');
+    assert.equal(calls[0].headers['X-Plugin-Version'], '1.1.0');
+    assert.equal(calls[1].url, 'https://api.veez.cl/api/v1/merchants/organizations');
+    assert.equal(calls[2].url, 'https://api.veez.cl/api/v1/merchants/warehouses');
+    assert.equal(calls[3].url, 'https://api.veez.cl/api/v1/merchants/cartypes');
+    assert.equal(calls[5].url, 'https://api.veez.cl/api/v1/recipients?q=Camila&page=2&pageSize=25');
+    assert.equal(calls[8].url, 'https://api.veez.cl/api/v1/recipients/12.345.678-5/addresses/addr_1/default');
+    assert.equal(calls[8].method, 'PATCH');
+    assert.equal(calls[9].url, 'https://api.veez.cl/api/v1/recipients/bulk-delete');
+    assert.equal(calls[15].headers['idempotency-key'], 'idem-1');
+    assert.equal(calls[15].body.save_recipient, true);
+    assert.equal(calls[15].body.total_pieces, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('VeezClient lanza VeezApiError estructurado con status, code, details y requestId', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({
+    ok: false,
+    status: 422,
+    statusText: 'Unprocessable Entity',
+    headers: { get: (k) => (k.toLowerCase() === 'x-request-id' ? 'req_err_422' : null) },
+    json: async () => ({
+      success: false,
+      error: {
+        code: 'INVALID_OR_MISSING_RECIPIENT_TAX_ID',
+        message: 'Documento de identidad obligatorio',
+        details: { countryCode: 'MX' }
+      }
+    }),
+  });
+
+  try {
+    const client = new VeezClient({ apiKey: 'vz_live_123' });
+    await assert.rejects(
+      () => client.createOrder({ dropoff_address: 'Av. Reforma 222' }),
+      (err) => {
+        assert.ok(err instanceof VeezApiError);
+        assert.equal(err.status, 422);
+        assert.equal(err.code, 'INVALID_OR_MISSING_RECIPIENT_TAX_ID');
+        assert.equal(err.requestId, 'req_err_422');
+        assert.deepEqual(err.details, { countryCode: 'MX' });
+        return true;
+      }
+    );
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -1,9 +1,13 @@
 import { VeezClientConfig, QuoteRequest, QuoteResponse, CreateOrderRequest, OrderResponse, TrackingDetails, ActivateConnectionRequest, ActivateConnectionResponse, CreateConnectionRequest, UpdateConnectionRequest, ListConnectionsResponse, MerchantConnection, DeliverOrderRequest, ConsolidateBatchesRequest, MerchantProfileResponse, UpdateMerchantSettingsRequest } from './types';
+import { Recipient, ListRecipientsParams, RecipientsListResponse, UpsertRecipientRequest, UpdateRecipientRequest, BulkDeleteRecipientsResponse, ImportRecipientsBatchResponse, StartRecipientImportJobRequest, StartRecipientImportJobResponse, AppendRecipientImportChunkRequest, RecipientImportJobResponse, ListOrganizationsResponse, ListWarehousesResponse, ListCarTypesResponse } from './recipientTypes';
 export declare class VeezClient {
     private apiKey;
+    private apiSecret?;
     private baseUrl;
     private siteUrl?;
     private platform;
+    private pluginVersion?;
+    private isTestMode;
     private telemetry;
     constructor(config: VeezClientConfig);
     private request;
@@ -25,6 +29,9 @@ export declare class VeezClient {
     }>;
     getTrackingDetails(reference: string): Promise<TrackingDetails>;
     getMerchantProfile(): Promise<MerchantProfileResponse>;
+    listOrganizations(): Promise<ListOrganizationsResponse>;
+    listWarehouses(): Promise<ListWarehousesResponse>;
+    listCarTypes(): Promise<ListCarTypesResponse>;
     updateMerchantSettings(params: UpdateMerchantSettingsRequest): Promise<{
         success: boolean;
         message: string;
@@ -48,5 +55,46 @@ export declare class VeezClient {
         success: boolean;
         deleted: boolean;
         connectionId: string;
+    }>;
+    listRecipients(params?: ListRecipientsParams): Promise<RecipientsListResponse>;
+    getRecipient(taxId: string): Promise<{
+        success: boolean;
+        recipient: Recipient;
+    }>;
+    upsertRecipient(params: UpsertRecipientRequest): Promise<{
+        success: boolean;
+        recipient: Recipient;
+    }>;
+    updateRecipient(taxId: string, params: UpdateRecipientRequest): Promise<{
+        success: boolean;
+        recipient: Recipient;
+    }>;
+    deleteRecipient(taxId: string): Promise<{
+        success: boolean;
+        deleted: boolean;
+        id: string;
+    }>;
+    deleteRecipientAddress(taxId: string, addressId: string): Promise<{
+        success: boolean;
+        recipient: Recipient;
+    }>;
+    setDefaultRecipientAddress(taxId: string, addressId: string): Promise<{
+        success: boolean;
+        recipient: Recipient;
+    }>;
+    bulkDeleteRecipients(taxIds: string[]): Promise<BulkDeleteRecipientsResponse>;
+    importRecipients(items: UpsertRecipientRequest[]): Promise<ImportRecipientsBatchResponse>;
+    startRecipientImportJob(params: StartRecipientImportJobRequest): Promise<StartRecipientImportJobResponse>;
+    appendRecipientImportChunk(jobId: string, params: AppendRecipientImportChunkRequest): Promise<{
+        success: boolean;
+        jobId: string;
+        nextChunkIndex: number;
+        status: string;
+    }>;
+    getRecipientImportJob(jobId: string): Promise<RecipientImportJobResponse>;
+    dismissRecipientImportJob(jobId: string): Promise<{
+        success: boolean;
+        dismissed: boolean;
+        jobId: string | null;
     }>;
 }
