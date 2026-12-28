@@ -55,7 +55,7 @@ test('VeezClient envía cabeceras multi-región/test y opera endpoints de organi
       baseUrl: 'https://api.veez.cl/api/v1/',
       siteUrl: 'https://tienda.ejemplo.mx',
       platform: 'api',
-      pluginVersion: '1.1.1',
+      pluginVersion: '1.1.2',
       isTestMode: true
     });
 
@@ -82,7 +82,7 @@ test('VeezClient envía cabeceras multi-región/test y opera endpoints de organi
     assert.equal(calls[0].headers['X-API-Secret'], 'vz_sec_abc');
     assert.equal(calls[0].headers['X-Test-Mode'], 'true');
     assert.equal(calls[0].headers['X-Store-Url'], 'https://tienda.ejemplo.mx');
-    assert.equal(calls[0].headers['X-Plugin-Version'], '1.1.1');
+    assert.equal(calls[0].headers['X-Plugin-Version'], '1.1.2');
     assert.equal(calls[1].url, 'https://api.veez.cl/api/v1/merchants/organizations');
     assert.equal(calls[2].url, 'https://api.veez.cl/api/v1/merchants/warehouses');
     assert.equal(calls[3].url, 'https://api.veez.cl/api/v1/merchants/cartypes');

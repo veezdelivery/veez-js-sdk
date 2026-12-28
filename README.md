@@ -1,7 +1,7 @@
 <h1 align="center">VeezDelivery JavaScript / TypeScript SDK Monorepo</h1>
 
 <p align="center">
-  <b>SDK Oficial para Node.js, React, React Native y JavaScript Universal (v1.1.1 — API REST v1.4)</b><br>
+  <b>SDK Oficial para Node.js, React, React Native y JavaScript Universal (v1.1.2 — API REST v1.4)</b><br>
   <i>La plataforma de logística express multi-país, organizaciones, Mis destinatarios y última milla en Latinoamérica</i>
 </p>
 
