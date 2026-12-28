@@ -19,6 +19,9 @@ class VeezClient {
         if (!config.apiKey) {
             throw new Error('VeezClient: Se requiere apiKey para instanciar el SDK.');
         }
+        if (config.apiKey.startsWith('vz_acc_') && !config.apiSecret) {
+            throw new Error('VeezClient: Las claves globales vz_acc_... requieren apiSecret (vz_sec_live_... o vz_sec_test_...).');
+        }
         this.apiKey = config.apiKey;
         this.apiSecret = config.apiSecret;
         this.baseUrl = (config.baseUrl || 'https://api.veez.cl/api/v1').replace(/\/$/, '');

@@ -14,8 +14,8 @@ npm install @veez/core
 import { VeezClient, VeezApiError, BOOKING_STATUSES, isTerminalBookingStatus } from '@veez/core';
 
 const client = new VeezClient({
-  apiKey: 'vz_live_tu_api_key',
-  apiSecret: 'vz_sec_tu_api_secret', // opcional, enviado en X-API-Secret
+  apiKey: 'vz_acc_tu_clave_global',
+  apiSecret: 'vz_sec_live_tu_secret_conexion', // obligatorio con claves globales vz_acc_... (usa vz_sec_test_... para Sandbox)
   siteUrl: 'https://mitienda.com',
   isTestMode: false
 });

@@ -113,6 +113,9 @@ export interface QuoteRate {
   flat_fare_applied?: boolean;
   flat_fare_from_km?: number | null;
   flat_fare_amount?: number | null;
+  veez_plus_eligible?: boolean;
+  veez_plus_uses_quota?: boolean;
+  veez_plus_remaining_quotas?: number | null;
 }
 
 export interface QuoteResponse {
@@ -135,6 +138,7 @@ export interface QuoteResponse {
   recommended_vehicle_id: string | null;
   evaluated_weight_kg: number;
   matched_rule?: Record<string, unknown> | null;
+  veez_plus?: Record<string, unknown> | null;
   rates: QuoteRate[];
 }
 
@@ -171,6 +175,8 @@ export interface CreateOrderRequest {
   stops_count?: number;
   is_multi_stop?: boolean;
   selected_rate_id?: string;
+  vehicle_type?: string;
+  selected_vehicle_type?: string;
   package_type?: string;
   total_pieces?: number;
   packages?: PackageItem[];
@@ -182,8 +188,9 @@ export interface CreateOrderRequest {
   customer_notes?: string;
   order_notes?: string;
   order_total?: number;
-  payment_mode?: 'prepaid' | 'cod' | 'wallet' | 'mercadopago' | 'card' | 'cash_on_delivery';
-  payment_preference?: MerchantPaymentPreference;
+  payment_mode?: 'prepaid' | 'cod' | 'wallet' | 'mercadopago' | 'card' | 'cash_on_delivery' | 'veez_plus' | 'veez_plus_copay';
+  payment_preference?: MerchantPaymentPreference | 'prepaid' | 'cod' | 'cash_on_delivery' | 'veez_plus' | 'veez_plus_copay';
+  veez_plus_mode?: 'none' | 'veez_plus_window' | 'veez_plus_express';
   total_weight_kg?: number;
   shipping_classes?: string[];
   line_items?: StopItem[];
@@ -334,6 +341,10 @@ export type IntegrationPlatform =
   | 'api'
   | 'mcp';
 
+export type ConnectionAuthModel = 'global_key_per_conn_secret' | 'legacy' | 'oauth';
+export type ConnectionEnvironment = 'production' | 'staging' | 'local' | 'live' | 'test';
+export type McpScope = 'lectura' | 'escritura' | 'ambos';
+
 export interface MerchantConnection {
   id: string;
   merchantUid: string;
@@ -341,9 +352,13 @@ export interface MerchantConnection {
   host: string;
   siteUrl: string;
   platform: string;
-  environment: 'production' | 'staging' | 'local';
+  environment: ConnectionEnvironment;
   status: 'active' | 'paused' | 'suspended' | 'revoked';
-  authType: 'merchant_key' | 'connection_key';
+  authModel?: ConnectionAuthModel;
+  authType: 'merchant_key' | 'connection_key' | 'global_key_secret' | 'oauth';
+  isLegacy?: boolean;
+  isTestMode?: boolean;
+  mcpScope?: McpScope;
   warehouseId?: string | null;
   autoSaveRecipients?: boolean | null;
   allowedCartypes?: string[] | null;
@@ -351,6 +366,10 @@ export interface MerchantConnection {
   apiKey?: string;
   testApiKey?: string;
   apiSecret?: string;
+  secretPrefix?: string;
+  secretLast4?: string;
+  oneTimeSecret?: string;
+  globalApiKey?: string;
   quotesCount?: number;
   ordersCount?: number;
   lastPingAt?: string | null;
@@ -375,10 +394,16 @@ export interface ActivateConnectionResponse {
 }
 
 export interface CreateConnectionRequest {
-  site_url: string;
+  /** Obligatorio para ecommerce/ERP; opcional para plataformas 'api' o 'mcp'. */
+  site_url?: string;
   name?: string;
   platform?: IntegrationPlatform;
   dedicated_key?: boolean;
+  auth_model?: 'global_key_per_conn_secret' | 'legacy';
+  authModel?: 'global_key_per_conn_secret' | 'legacy';
+  environment?: 'live' | 'test';
+  mcp_scope?: McpScope;
+  mcpScope?: McpScope;
   warehouse_id?: string | null;
   webhook_url?: string | null;
   auto_save_recipients?: boolean | null;
@@ -387,12 +412,28 @@ export interface CreateConnectionRequest {
   max_distance_km?: number | null;
 }
 
+export interface CreateConnectionResponse {
+  success: boolean;
+  connection: MerchantConnection;
+  oneTimeSecret?: string;
+  globalApiKey?: string;
+}
+
+export interface RotateConnectionKeyResponse {
+  success: boolean;
+  connection: MerchantConnection;
+  oneTimeSecret?: string;
+  globalApiKey?: string;
+}
+
 export interface UpdateConnectionRequest {
   name?: string;
   status?: 'active' | 'paused';
   warehouse_id?: string | null;
   webhook_url?: string | null;
   host_pinned?: boolean;
+  mcp_scope?: McpScope;
+  mcpScope?: McpScope;
   auto_save_recipients?: boolean | null;
   autoSaveRecipients?: boolean | null;
   allowed_cartypes?: string[] | null;
@@ -433,11 +474,14 @@ export interface MerchantProfileResponse {
 }
 
 export interface MerchantVehicleWeightBracket {
-  max_weight_kg: number;
-  cartype_id: string;
+  max_kg: number;
+  vehicle_type: string;
+  name?: string;
+  pos?: number;
 }
 
 export interface MerchantVehicleRulesInput {
+  mode?: 'hybrid' | 'weight' | 'shipping_class';
   shipping_class_mapping?: Record<string, string>;
   weight_brackets?: MerchantVehicleWeightBracket[];
 }
@@ -462,8 +506,9 @@ export interface UpdateMerchantSettingsRequest {
 }
 
 export interface VeezClientConfig {
+  /** Clave API pública global de la cuenta/organización (vz_acc_...) o clave legado (vz_live_... / vz_test_...). */
   apiKey: string;
-  /** Secreto de la organización/conexión enviado en header X-API-Secret (opcional). */
+  /** Secret único de la conexión (vz_sec_live_... o vz_sec_test_...) enviado en header X-API-Secret. Obligatorio con claves globales vz_acc_... */
   apiSecret?: string;
   baseUrl?: string;
   /** Website / hosting origin URL (sent as X-Store-Url for multi-connection tracking). */

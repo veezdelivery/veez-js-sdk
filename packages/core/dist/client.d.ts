@@ -1,4 +1,4 @@
-import { VeezClientConfig, QuoteRequest, QuoteResponse, CreateOrderRequest, OrderResponse, TrackingDetails, ActivateConnectionRequest, ActivateConnectionResponse, CreateConnectionRequest, UpdateConnectionRequest, ListConnectionsResponse, MerchantConnection, DeliverOrderRequest, ConsolidateBatchesRequest, MerchantProfileResponse, UpdateMerchantSettingsRequest } from './types';
+import { VeezClientConfig, QuoteRequest, QuoteResponse, CreateOrderRequest, OrderResponse, TrackingDetails, ActivateConnectionRequest, ActivateConnectionResponse, CreateConnectionRequest, CreateConnectionResponse, RotateConnectionKeyResponse, UpdateConnectionRequest, ListConnectionsResponse, MerchantConnection, DeliverOrderRequest, ConsolidateBatchesRequest, MerchantProfileResponse, UpdateMerchantSettingsRequest } from './types';
 import { Recipient, ListRecipientsParams, RecipientsListResponse, UpsertRecipientRequest, UpdateRecipientRequest, BulkDeleteRecipientsResponse, ImportRecipientsBatchResponse, StartRecipientImportJobRequest, StartRecipientImportJobResponse, AppendRecipientImportChunkRequest, RecipientImportJobResponse, ListOrganizationsResponse, ListWarehousesResponse, ListCarTypesResponse } from './recipientTypes';
 export declare class VeezClient {
     private apiKey;
@@ -39,18 +39,12 @@ export declare class VeezClient {
     }>;
     activateConnection(params: ActivateConnectionRequest): Promise<ActivateConnectionResponse>;
     listConnections(): Promise<ListConnectionsResponse>;
-    createConnection(params: CreateConnectionRequest): Promise<{
-        success: boolean;
-        connection: MerchantConnection;
-    }>;
+    createConnection(params: CreateConnectionRequest): Promise<CreateConnectionResponse>;
     updateConnection(connectionId: string, params: UpdateConnectionRequest): Promise<{
         success: boolean;
         connection: MerchantConnection;
     }>;
-    rotateConnectionKey(connectionId: string): Promise<{
-        success: boolean;
-        connection: MerchantConnection;
-    }>;
+    rotateConnectionKey(connectionId: string): Promise<RotateConnectionKeyResponse>;
     deleteConnection(connectionId: string): Promise<{
         success: boolean;
         deleted: boolean;

@@ -21,7 +21,11 @@ import {
 
 export function App() {
   return (
-    <VeezProvider apiKey="vz_live_tu_api_key" siteUrl="https://mitienda.com">
+    <VeezProvider
+      apiKey="vz_acc_tu_clave_global"
+      apiSecret="vz_sec_live_tu_secret_conexion"
+      siteUrl="https://mitienda.com"
+    >
       <CheckoutWidget />
     </VeezProvider>
   );

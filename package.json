@@ -5,7 +5,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "turbo run build",
+    "build": "node ../../scripts/build/workspace-build-guard.cjs sdks-js",
     "test": "turbo run test",
     "lint": "turbo run lint",
     "clean": "turbo run clean"

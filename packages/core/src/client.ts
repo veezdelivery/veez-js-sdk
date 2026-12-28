@@ -8,6 +8,8 @@ import {
   ActivateConnectionRequest,
   ActivateConnectionResponse,
   CreateConnectionRequest,
+  CreateConnectionResponse,
+  RotateConnectionKeyResponse,
   UpdateConnectionRequest,
   ListConnectionsResponse,
   MerchantConnection,
@@ -59,6 +61,9 @@ export class VeezClient {
   constructor(config: VeezClientConfig) {
     if (!config.apiKey) {
       throw new Error('VeezClient: Se requiere apiKey para instanciar el SDK.');
+    }
+    if (config.apiKey.startsWith('vz_acc_') && !config.apiSecret) {
+      throw new Error('VeezClient: Las claves globales vz_acc_... requieren apiSecret (vz_sec_live_... o vz_sec_test_...).');
     }
     this.apiKey = config.apiKey;
     this.apiSecret = config.apiSecret;
@@ -197,8 +202,8 @@ export class VeezClient {
     return this.request<ListConnectionsResponse>('/merchants/connections', { method: 'GET' });
   }
 
-  public async createConnection(params: CreateConnectionRequest): Promise<{ success: boolean; connection: MerchantConnection }> {
-    return this.request<{ success: boolean; connection: MerchantConnection }>('/merchants/connections', { method: 'POST', body: JSON.stringify(params) });
+  public async createConnection(params: CreateConnectionRequest): Promise<CreateConnectionResponse> {
+    return this.request<CreateConnectionResponse>('/merchants/connections', { method: 'POST', body: JSON.stringify(params) });
   }
 
   public async updateConnection(connectionId: string, params: UpdateConnectionRequest): Promise<{ success: boolean; connection: MerchantConnection }> {
@@ -208,8 +213,8 @@ export class VeezClient {
     });
   }
 
-  public async rotateConnectionKey(connectionId: string): Promise<{ success: boolean; connection: MerchantConnection }> {
-    return this.request<{ success: boolean; connection: MerchantConnection }>(`/merchants/connections/${encodeURIComponent(connectionId)}/rotate-key`, { method: 'POST' });
+  public async rotateConnectionKey(connectionId: string): Promise<RotateConnectionKeyResponse> {
+    return this.request<RotateConnectionKeyResponse>(`/merchants/connections/${encodeURIComponent(connectionId)}/rotate-key`, { method: 'POST' });
   }
 
   public async deleteConnection(connectionId: string): Promise<{ success: boolean; deleted: boolean; connectionId: string }> {

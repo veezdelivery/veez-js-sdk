@@ -29,8 +29,10 @@ test('BOOKING_STATUSES expone estados canónicos y helpers consistentes', () => 
   assert.equal(isInTransitBookingStatus('PICKED_UP'), true);
 });
 
-test('VeezClient requiere apiKey en el constructor', () => {
+test('VeezClient requiere apiKey en el constructor y apiSecret para claves globales vz_acc_', () => {
   assert.throws(() => new VeezClient({ apiKey: '' }), /apiKey/);
+  assert.throws(() => new VeezClient({ apiKey: 'vz_acc_12345' }), /apiSecret/);
+  assert.doesNotThrow(() => new VeezClient({ apiKey: 'vz_acc_12345', apiSecret: 'vz_sec_live_abc' }));
 });
 
 test('VeezClient envía cabeceras multi-región/test y opera endpoints de organización y Mis Destinatarios', async () => {
@@ -136,6 +138,44 @@ test('VeezClient lanza VeezApiError estructurado con status, code, details y req
         return true;
       }
     );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('VeezClient envía vehicle_rules (max_kg/vehicle_type), veez_plus y auth_model en llamadas API', async () => {
+  const calls = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), method: init.method, body: init.body ? JSON.parse(init.body) : null });
+    return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ success: true }) };
+  };
+
+  try {
+    const client = new VeezClient({ apiKey: 'vz_acc_123', apiSecret: 'vz_sec_live_456' });
+    await client.updateMerchantSettings({
+      vehicle_rules: {
+        mode: 'hybrid',
+        weight_brackets: [{ max_kg: 10, vehicle_type: 'moto' }]
+      }
+    });
+    await client.createOrder({
+      dropoff_address: 'Av. Providencia 1234',
+      payment_mode: 'veez_plus',
+      veez_plus_mode: 'veez_plus_window',
+      vehicle_type: 'moto'
+    });
+    await client.createConnection({
+      platform: 'mcp',
+      auth_model: 'global_key_per_conn_secret',
+      environment: 'live',
+      mcp_scope: 'lectura'
+    });
+    assert.deepEqual(calls[0].body.vehicle_rules.weight_brackets[0], { max_kg: 10, vehicle_type: 'moto' });
+    assert.equal(calls[1].body.payment_mode, 'veez_plus');
+    assert.equal(calls[1].body.veez_plus_mode, 'veez_plus_window');
+    assert.equal(calls[2].body.auth_model, 'global_key_per_conn_secret');
+    assert.equal(calls[2].body.mcp_scope, 'lectura');
   } finally {
     globalThis.fetch = originalFetch;
   }
