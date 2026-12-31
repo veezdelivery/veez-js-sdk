@@ -52,10 +52,10 @@ test('VeezClient envía cabeceras multi-región/test y opera endpoints de organi
     const client = new VeezClient({
       apiKey: 'vz_test_123',
       apiSecret: 'vz_sec_abc',
-      baseUrl: 'https://api.veez.cl/api/v1/',
+      baseUrl: 'https://api.veezdelivery.com/api/v1/',
       siteUrl: 'https://tienda.ejemplo.mx',
       platform: 'api',
-      pluginVersion: '1.1.2',
+      pluginVersion: '1.1.3',
       isTestMode: true
     });
 
@@ -77,19 +77,19 @@ test('VeezClient envía cabeceras multi-región/test y opera endpoints de organi
     await client.createOrder({ dropoff_address: 'Av. Reforma 222', customer_tax_id: 'XAXX010101000', save_recipient: true, total_pieces: 2, idempotency_key: 'idem-1' });
 
     assert.equal(calls.length, 16);
-    assert.equal(calls[0].url, 'https://api.veez.cl/api/v1/merchants/me');
+    assert.equal(calls[0].url, 'https://api.veezdelivery.com/api/v1/merchants/me');
     assert.equal(calls[0].headers['X-API-Key'], 'vz_test_123');
     assert.equal(calls[0].headers['X-API-Secret'], 'vz_sec_abc');
     assert.equal(calls[0].headers['X-Test-Mode'], 'true');
     assert.equal(calls[0].headers['X-Store-Url'], 'https://tienda.ejemplo.mx');
-    assert.equal(calls[0].headers['X-Plugin-Version'], '1.1.2');
-    assert.equal(calls[1].url, 'https://api.veez.cl/api/v1/merchants/organizations');
-    assert.equal(calls[2].url, 'https://api.veez.cl/api/v1/merchants/warehouses');
-    assert.equal(calls[3].url, 'https://api.veez.cl/api/v1/merchants/cartypes');
-    assert.equal(calls[5].url, 'https://api.veez.cl/api/v1/recipients?q=Camila&page=2&pageSize=25');
-    assert.equal(calls[8].url, 'https://api.veez.cl/api/v1/recipients/12.345.678-5/addresses/addr_1/default');
+    assert.equal(calls[0].headers['X-Plugin-Version'], '1.1.3');
+    assert.equal(calls[1].url, 'https://api.veezdelivery.com/api/v1/merchants/organizations');
+    assert.equal(calls[2].url, 'https://api.veezdelivery.com/api/v1/merchants/warehouses');
+    assert.equal(calls[3].url, 'https://api.veezdelivery.com/api/v1/merchants/cartypes');
+    assert.equal(calls[5].url, 'https://api.veezdelivery.com/api/v1/recipients?q=Camila&page=2&pageSize=25');
+    assert.equal(calls[8].url, 'https://api.veezdelivery.com/api/v1/recipients/12.345.678-5/addresses/addr_1/default');
     assert.equal(calls[8].method, 'PATCH');
-    assert.equal(calls[9].url, 'https://api.veez.cl/api/v1/recipients/bulk-delete');
+    assert.equal(calls[9].url, 'https://api.veezdelivery.com/api/v1/recipients/bulk-delete');
     assert.equal(calls[15].headers['idempotency-key'], 'idem-1');
     assert.equal(calls[15].body.save_recipient, true);
     assert.equal(calls[15].body.total_pieces, 2);

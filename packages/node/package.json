@@ -1,6 +1,6 @@
 {
   "name": "@veez/node",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "SDK optimizado para servidores Node.js (Express, Next.js Backend) con soporte multi-país, organizaciones, destinatarios y verificación de webhooks",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -11,7 +11,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://docs.veez.cl",
+  "homepage": "https://docs.veezdelivery.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/veezdelivery/veez-js-sdk.git",
@@ -28,7 +28,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@veez/core": "^1.1.2"
+    "@veez/core": "^1.1.3"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

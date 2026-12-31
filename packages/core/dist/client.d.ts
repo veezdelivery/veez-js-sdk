@@ -1,16 +1,8 @@
 import { VeezClientConfig, QuoteRequest, QuoteResponse, CreateOrderRequest, OrderResponse, TrackingDetails, ActivateConnectionRequest, ActivateConnectionResponse, CreateConnectionRequest, CreateConnectionResponse, RotateConnectionKeyResponse, UpdateConnectionRequest, ListConnectionsResponse, MerchantConnection, DeliverOrderRequest, ConsolidateBatchesRequest, MerchantProfileResponse, UpdateMerchantSettingsRequest } from './types';
 import { Recipient, ListRecipientsParams, RecipientsListResponse, UpsertRecipientRequest, UpdateRecipientRequest, BulkDeleteRecipientsResponse, ImportRecipientsBatchResponse, StartRecipientImportJobRequest, StartRecipientImportJobResponse, AppendRecipientImportChunkRequest, RecipientImportJobResponse, ListOrganizationsResponse, ListWarehousesResponse, ListCarTypesResponse } from './recipientTypes';
 export declare class VeezClient {
-    private apiKey;
-    private apiSecret?;
-    private baseUrl;
-    private siteUrl?;
-    private platform;
-    private pluginVersion?;
-    private isTestMode;
-    private telemetry;
+    private readonly transport;
     constructor(config: VeezClientConfig);
-    private request;
     getShippingQuote(params: QuoteRequest): Promise<QuoteResponse>;
     createOrder(params: CreateOrderRequest): Promise<OrderResponse>;
     getOrder(id: string): Promise<OrderResponse>;

@@ -1,13 +1,13 @@
 <h1 align="center">VeezDelivery JavaScript / TypeScript SDK Monorepo</h1>
 
 <p align="center">
-  <b>SDK Oficial para Node.js, React, React Native y JavaScript Universal (v1.1.2 — API REST v1.4)</b><br>
+  <b>SDK Oficial para Node.js, React, React Native y JavaScript Universal (v1.1.3 — API REST v1.4)</b><br>
   <i>La plataforma de logística express multi-país, organizaciones, Mis destinatarios y última milla en Latinoamérica</i>
 </p>
 
 <p align="center">
-  <a href="https://veez.cl">Sitio Web Oficial (veez.cl)</a> •
-  <a href="https://docs.veez.cl">Documentación de API (docs.veez.cl)</a>
+  <a href="https://veezdelivery.com">Sitio Web Oficial (veezdelivery.com)</a> •
+  <a href="https://docs.veezdelivery.com">Documentación de API (docs.veezdelivery.com)</a>
 </p>
 
 ---
@@ -24,8 +24,8 @@
 
 ## 🔗 Recursos & Enlaces Útiles
 
-- 🌐 **Sitio Web Oficial**: [https://veez.cl](https://veez.cl)
-- 📚 **Portal de Documentación**: [https://docs.veez.cl](https://docs.veez.cl)
+- 🌐 **Sitio Web Oficial**: [https://veezdelivery.com](https://veezdelivery.com)
+- 📚 **Portal de Documentación**: [https://docs.veezdelivery.com](https://docs.veezdelivery.com)
 - ✉️ **Soporte & Consultas**: [soporte@veez.cl](mailto:soporte@veez.cl)
 
 ---

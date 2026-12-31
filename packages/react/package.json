@@ -1,6 +1,6 @@
 {
   "name": "@veez/react",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "SDK React & React Native para VeezDelivery con Provider memoizado y Hooks de cotización, rastreo, organización y Mis destinatarios",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -11,7 +11,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://docs.veez.cl",
+  "homepage": "https://docs.veezdelivery.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/veezdelivery/veez-js-sdk.git",
@@ -28,7 +28,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@veez/core": "^1.1.2"
+    "@veez/core": "^1.1.3"
   },
   "peerDependencies": {
     "react": "^17.0.0 || ^18.0.0 || ^19.0.0"

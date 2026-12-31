@@ -1,0 +1,240 @@
+import { MerchantPaymentPreference } from '../recipientTypes';
+import { CanonicalBookingStatus, FailureReasonCode, LatLng, PackageItem, RouteStop, StopItem } from './common';
+export type QuoteLocationInput = string | LatLng | {
+    lat?: number;
+    lng?: number;
+    address?: string;
+    warehouse_id?: string;
+    warehouseId?: string;
+    id?: string;
+    [key: string]: unknown;
+};
+export interface QuoteRequest {
+    origin?: QuoteLocationInput;
+    destination: QuoteLocationInput;
+    pickup_stops?: RouteStop[];
+    stops?: RouteStop[];
+    pickup_locations?: RouteStop[];
+    stops_count?: number;
+    is_multi_stop?: boolean;
+    zone?: string | null;
+    package_type?: string;
+    total_weight_kg?: number;
+    shipping_classes?: string[];
+    line_items?: Array<Record<string, unknown>>;
+    handling_fee?: number;
+    prep_time_mins?: number;
+    preparation_time_minutes?: number;
+    warehouse_id?: string;
+    warehouseId?: string;
+    allowed_cartypes?: string[];
+    allowed_vehicle_types?: string[];
+    max_distance_km?: number | null;
+    maxDistanceKm?: number | null;
+}
+export interface QuoteRate {
+    id: string;
+    name: string;
+    recommended: boolean;
+    eligible: boolean;
+    ineligible_reason: string | null;
+    max_delivery_distance_km?: number | null;
+    max_weight_kg?: number | null;
+    image?: string;
+    cost: number;
+    cost_formatted: string;
+    currency_symbol: string;
+    currency_code: string;
+    prep_time_minutes: number;
+    travel_time_minutes: number;
+    estimated_minutes: number;
+    estimated_pickup_time: string;
+    estimated_delivery_time: string;
+    distance_km: number;
+    flat_fare_applied?: boolean;
+    flat_fare_from_km?: number | null;
+    flat_fare_amount?: number | null;
+    veez_plus_eligible?: boolean;
+    veez_plus_uses_quota?: boolean;
+    veez_plus_remaining_quotas?: number | null;
+}
+export interface QuoteResponse {
+    success: boolean;
+    is_test: boolean;
+    country_code?: string | null;
+    currency_code?: string;
+    currency_symbol?: string;
+    origin: Record<string, unknown>;
+    destination: QuoteLocationInput;
+    stops: RouteStop[];
+    stops_count: number;
+    is_multi_stop: boolean;
+    distance_km: number;
+    prep_time_minutes: number;
+    travel_time_minutes: number;
+    estimated_duration_minutes: number;
+    estimated_pickup_time: string;
+    estimated_delivery_time: string;
+    recommended_vehicle_id: string | null;
+    evaluated_weight_kg: number;
+    matched_rule?: Record<string, unknown> | null;
+    veez_plus?: Record<string, unknown> | null;
+    rates: QuoteRate[];
+}
+export interface CreateOrderRequest {
+    /** Obligatorio salvo que use_saved_recipient sea true y el destinatario tenga dirección predeterminada. */
+    dropoff_address?: string;
+    dropoff_unit_number?: string;
+    unit_number?: string;
+    pickup_address?: string;
+    pickup_coords?: LatLng;
+    dropoff_coords?: LatLng;
+    idempotency_key?: string;
+    ecommerce_order_id?: string | number;
+    source?: string;
+    customer_name?: string;
+    customer_phone?: string;
+    customer_email?: string;
+    /** Identificación tributaria multi-país obligatoria del destinatario (RUT, DNI, RUC, CUIT, RFC, CPF, NIT, SSN/EIN, NIF). */
+    customer_tax_id?: string;
+    /** Alias retrocompatible de customer_tax_id. */
+    customer_rut?: string;
+    recipient_rut?: string;
+    recipient_tax_id?: string;
+    tax_id?: string;
+    vat?: string;
+    /** Sobrescribe el auto-guardado en Mis Destinatarios para este envío puntual. */
+    save_recipient?: boolean;
+    saveRecipient?: boolean;
+    /** Si es true, completa datos de contacto/dirección faltantes desde Mis Destinatarios de la organización. */
+    use_saved_recipient?: boolean;
+    pickup_stops?: RouteStop[];
+    stops?: RouteStop[];
+    pickup_locations?: RouteStop[];
+    stops_count?: number;
+    is_multi_stop?: boolean;
+    selected_rate_id?: string;
+    vehicle_type?: string;
+    selected_vehicle_type?: string;
+    package_type?: string;
+    total_pieces?: number;
+    packages?: PackageItem[];
+    handling_fee?: number;
+    prep_time_mins?: number;
+    preparation_time_minutes?: number;
+    allowed_cartypes?: string[];
+    allowed_vehicle_types?: string[];
+    customer_notes?: string;
+    order_notes?: string;
+    order_total?: number;
+    payment_mode?: 'prepaid' | 'cod' | 'wallet' | 'mercadopago' | 'card' | 'cash_on_delivery' | 'veez_plus' | 'veez_plus_copay';
+    payment_preference?: MerchantPaymentPreference | 'prepaid' | 'cod' | 'cash_on_delivery' | 'veez_plus' | 'veez_plus_copay';
+    veez_plus_mode?: 'none' | 'veez_plus_window' | 'veez_plus_express';
+    total_weight_kg?: number;
+    shipping_classes?: string[];
+    line_items?: StopItem[];
+    dispatch_mode?: 'immediate' | 'scheduled' | 'batch';
+    scheduled_timestamp?: number | string | null;
+    zone?: string | null;
+    webhook_url?: string;
+    api_secret?: string;
+    warehouse_id?: string;
+    warehouseId?: string;
+    reject_if_closed?: boolean;
+}
+export interface OrderResponse {
+    success: boolean;
+    is_test?: boolean;
+    org_id?: string;
+    country_code?: string | null;
+    currency_code?: string;
+    booking_id: string;
+    reference?: string;
+    status: CanonicalBookingStatus | string;
+    tracking_url: string;
+    car_type?: string;
+    trip_cost?: number;
+    tripdate?: number;
+    is_scheduled?: boolean;
+    is_auto_scheduled?: boolean;
+    scheduled_pickup_at?: string | null;
+    auto_scheduled_reason?: string | null;
+    total_pieces?: number;
+    packages?: PackageItem[];
+    pin?: string | null;
+    otp?: string | null;
+    pickup_pin?: string | null;
+    return_pin?: string | null;
+    failure_reason_code?: FailureReasonCode | null;
+    unconfigured_pickup_warning?: boolean;
+    message?: string;
+    is_duplicate?: boolean;
+}
+export interface DeliverOrderRequest {
+    driver_id?: string;
+    coords?: LatLng;
+    photo_url?: string;
+    signature_url?: string;
+    pin?: string;
+    geofence_radius?: number;
+}
+export interface ConsolidateBatchesRequest {
+    geohash_zone?: string;
+    target_car_type: string;
+}
+export interface TrackingDriver {
+    name: string;
+    image?: string | null;
+    vehicle?: string | null;
+    vehicle_model?: string | null;
+    vehicle_number?: string | null;
+    plate?: string | null;
+    rating?: number | null;
+    reputation?: number | null;
+    location?: LatLng;
+}
+export interface WebhookStatusPayload {
+    order_id: string;
+    raw_order_id?: string | null;
+    ecommerce_order_id?: string | null;
+    booking_id: string;
+    reference?: string;
+    status: string;
+    substatus?: string | null;
+    internal_status?: CanonicalBookingStatus | string;
+    failure_reason_code?: FailureReasonCode | null;
+    driver?: TrackingDriver | null;
+    driver_name?: string | null;
+    driver_image?: string | null;
+    vehicle_model?: string | null;
+    vehicle_number?: string | null;
+    pin?: string | null;
+    otp?: string | null;
+    pickup_pin?: string | null;
+    return_pin?: string | null;
+    tracking_url?: string | null;
+}
+export interface TrackingDetails {
+    success: boolean;
+    reference: string;
+    org_id?: string | null;
+    country_code?: string | null;
+    currency_code?: string | null;
+    is_test?: boolean;
+    booking_id?: string;
+    pin?: string | null;
+    otp?: string | null;
+    pickup_pin?: string | null;
+    return_pin?: string | null;
+    tracking_url?: string;
+    status: CanonicalBookingStatus | string;
+    external_status?: string;
+    failure_reason_code?: FailureReasonCode | null;
+    total_pieces?: number;
+    packages?: PackageItem[];
+    driver?: TrackingDriver | null;
+    pickup?: Record<string, unknown> | null;
+    drop?: Record<string, unknown> | null;
+    created_at?: string | number | null;
+    scheduled_for?: string | number | null;
+}

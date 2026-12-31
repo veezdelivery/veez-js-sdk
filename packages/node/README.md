@@ -12,7 +12,7 @@ npm install @veez/node
 
 - `VEEZ_API_KEY` (clave pública global `vz_acc_...` de tu cuenta/organización, o legado `vz_live_...` / `vz_test_...`)
 - `VEEZ_API_SECRET` (secret único de la conexión `vz_sec_live_...` o `vz_sec_test_...`; obligatorio con `vz_acc_...`, enviado en `X-API-Secret`)
-- `VEEZ_BASE_URL` (opcional, por defecto `https://api.veez.cl/api/v1`)
+- `VEEZ_BASE_URL` (opcional, por defecto `https://api.veezdelivery.com/api/v1`)
 - `VEEZ_TEST_MODE` (`true` para activar el header `X-Test-Mode: true`)
 
 ## Ejemplo

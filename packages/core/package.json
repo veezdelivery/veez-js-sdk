@@ -1,6 +1,6 @@
 {
   "name": "@veez/core",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "SDK Core en TypeScript para VeezDelivery (API v1 multi-país, organizaciones, destinatarios, envíos y rastreo)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -11,7 +11,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://docs.veez.cl",
+  "homepage": "https://docs.veezdelivery.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/veezdelivery/veez-js-sdk.git",
